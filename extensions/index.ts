@@ -347,15 +347,26 @@ function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
 }
 
+function extractUserText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((b): b is { type?: string; text?: string } => !!b && typeof b === "object" && b.type === "text" && typeof b.text === "string")
+    .map((b) => b.text)
+    .join(" ");
+}
+
 /** Extracts session info from the entries. */
 function computeSessionInfo(entries: readonly any[]): {
   turnCount: number;
   sessionStartTs: number;
   lastPromptTs: number | null;
+  lastPrompt: string | null;
 } {
   let turnCount = 0;
   let sessionStartTs = Date.now();
   let lastPromptTs: number | null = null;
+  let lastPrompt: string | null = null;
 
   for (const entry of entries) {
     if (entry.type !== "message") continue;
@@ -365,10 +376,12 @@ function computeSessionInfo(entries: readonly any[]): {
     if (entry.message?.role === "user") {
       turnCount++;
       if (!isNaN(ts) && (lastPromptTs === null || ts > lastPromptTs)) lastPromptTs = ts;
+      const text = extractUserText(entry.message.content).replace(/\s+/g, " ").trim();
+      if (text) lastPrompt = text;
     }
   }
 
-  return { turnCount, sessionStartTs, lastPromptTs };
+  return { turnCount, sessionStartTs, lastPromptTs, lastPrompt };
 }
 
 /** Computes the cumulative metrics of the assistant messages in the session. */
@@ -1424,6 +1437,13 @@ class NerismaInputEditor extends CustomEditor {
     // fitRoundedBorder puts left on the left and right on the right.
     // The bottom-left text goes to the left side of the bottom border.
     result.push(fitRoundedBorder(bottomLeftStr, bottomRightStr, width, borderColorFn, false));
+
+    if (sessionInfo?.lastPrompt) {
+      const prefix = ` ${accentAnsi}›\x1b[39m `;
+      const maxPromptWidth = Math.max(1, width - visibleWidth(prefix) - 1);
+      const clipped = truncateToWidth(sessionInfo.lastPrompt, maxPromptWidth, "…");
+      result.push(`${prefix}${dimAnsi}${clipped}\x1b[39m`);
+    }
 
     return result;
   }
