@@ -39,13 +39,30 @@ import { execFile } from "node:child_process";
 // ── Configuration types ──────────────────────────────────
 
 type BuiltinElementId =
-  | "agent" | "model" | "thinking-level" | "cwd" | "git-branch" | "git-status"
-  | "duration" | "tools" | "tok"
+  | "agent"
+  | "model"
+  | "thinking-level"
+  | "cwd"
+  | "git-branch"
+  | "git-status"
+  | "duration"
+  | "tools"
+  | "tok"
   | "session-label"
-  | "ctx-percent" | "ctx-tokens" | "ctx-tokens-max" | "ctx-tokens-full"
-  | "session-cost" | "session-out" | "session-hit" | "session-miss"
-  | "turn-cost" | "turn-out" | "turn-hit" | "turn-miss"
-  | "turn" | "turn-duration";
+  | "ctx-percent"
+  | "ctx-tokens"
+  | "ctx-tokens-max"
+  | "ctx-tokens-full"
+  | "session-cost"
+  | "session-out"
+  | "session-hit"
+  | "session-miss"
+  | "turn-cost"
+  | "turn-out"
+  | "turn-hit"
+  | "turn-miss"
+  | "turn"
+  | "turn-duration";
 
 /**
  * A layout slot is either a built-in element or an extension-status slot of the
@@ -105,28 +122,16 @@ function loadConfig(): InputRevampConfig {
       // Merge with defaults so missing fields fall back
       return {
         layout: {
-          topLeft: Array.isArray(parsed.layout?.topLeft)
-            ? parsed.layout!.topLeft
-            : DEFAULT_CONFIG.layout.topLeft,
-          topRight: Array.isArray(parsed.layout?.topRight)
-            ? parsed.layout!.topRight
-            : DEFAULT_CONFIG.layout.topRight,
-          bottomLeft: Array.isArray(parsed.layout?.bottomLeft)
-            ? parsed.layout!.bottomLeft
-            : DEFAULT_CONFIG.layout.bottomLeft,
-          bottomRight: Array.isArray(parsed.layout?.bottomRight)
-            ? parsed.layout!.bottomRight
-            : DEFAULT_CONFIG.layout.bottomRight,
+          topLeft: Array.isArray(parsed.layout?.topLeft) ? parsed.layout!.topLeft : DEFAULT_CONFIG.layout.topLeft,
+          topRight: Array.isArray(parsed.layout?.topRight) ? parsed.layout!.topRight : DEFAULT_CONFIG.layout.topRight,
+          bottomLeft: Array.isArray(parsed.layout?.bottomLeft) ? parsed.layout!.bottomLeft : DEFAULT_CONFIG.layout.bottomLeft,
+          bottomRight: Array.isArray(parsed.layout?.bottomRight) ? parsed.layout!.bottomRight : DEFAULT_CONFIG.layout.bottomRight,
         },
         animations: {
-          typingPulse:
-            parsed.animations?.typingPulse ?? DEFAULT_CONFIG.animations.typingPulse,
-          submitFlash:
-            parsed.animations?.submitFlash ?? DEFAULT_CONFIG.animations.submitFlash,
-          metricPulse:
-            parsed.animations?.metricPulse ?? DEFAULT_CONFIG.animations.metricPulse,
-          tokPulse:
-            parsed.animations?.tokPulse ?? DEFAULT_CONFIG.animations.tokPulse,
+          typingPulse: parsed.animations?.typingPulse ?? DEFAULT_CONFIG.animations.typingPulse,
+          submitFlash: parsed.animations?.submitFlash ?? DEFAULT_CONFIG.animations.submitFlash,
+          metricPulse: parsed.animations?.metricPulse ?? DEFAULT_CONFIG.animations.metricPulse,
+          tokPulse: parsed.animations?.tokPulse ?? DEFAULT_CONFIG.animations.tokPulse,
         },
       };
     }
@@ -185,9 +190,7 @@ function toolName(t: unknown): string | undefined {
  */
 function effectiveToolNames(pi: ExtensionAPI): string[] {
   if (lastWirePayloadTools) {
-    const names = lastWirePayloadTools
-      .map(toolName)
-      .filter((n): n is string => n !== undefined);
+    const names = lastWirePayloadTools.map(toolName).filter((n): n is string => n !== undefined);
     if (names.length > 0) return names;
   }
   return pi.getActiveTools();
@@ -210,15 +213,7 @@ function formatTokens(count: number): string {
 const DEFAULT_TOOL_EXPRESSION = "doing something complex...";
 
 /** Expressions during pure thinking (no tool). */
-const THINKING_EXPRESSIONS = [
-  "thinking hard...",
-  "pondering...",
-  "cranking its neurons...",
-  "cooking up an answer...",
-  "crunching numbers...",
-  "stirring its circuits...",
-  "shuffling tokens...",
-];
+const THINKING_EXPRESSIONS = ["thinking hard...", "pondering...", "cranking its neurons...", "cooking up an answer...", "crunching numbers...", "stirring its circuits...", "shuffling tokens..."];
 
 /** Last tool currently executing (read by the editor). */
 let activeToolName: string | null = null;
@@ -241,7 +236,7 @@ const TYPING_DELTA_CAP = 4;
 /** Rise toward the target per frame (larger = snappier). */
 const TYPING_ATTACK = 0.2;
 /** Fall per frame once the debounce elapses. */
-const TYPING_RELEASE = 0.80;
+const TYPING_RELEASE = 0.8;
 /** Debounce (ms): hold intensity after last character before fading. */
 const TYPING_IDLE_MS = 150;
 /** Cap >1 so the bar stays white at full speed (headroom absorbs flicker). */
@@ -258,15 +253,7 @@ const METRIC_RELEASE = 0.95;
  * @param color  Coloring function (this.borderColor)
  * @param top    true → ╭─╮, false → ╰─╯
  */
-function fitRoundedBorder(
-  left: string,
-  right: string,
-  width: number,
-  color: (s: string) => string,
-  top: boolean,
-  padLeft: number = 1,
-  padRight: number = 1,
-): string {
+function fitRoundedBorder(left: string, right: string, width: number, color: (s: string) => string, top: boolean, padLeft: number = 1, padRight: number = 1): string {
   if (width <= 0) return "";
   if (width === 1) return color(top ? "╭" : "╰");
 
@@ -278,16 +265,10 @@ function fitRoundedBorder(
   let leftText = left;
   let rightText = right;
 
-  while (
-    fixedWidth + visibleWidth(leftText) + visibleWidth(rightText) + minimumGap > width &&
-    visibleWidth(rightText) > 0
-  ) {
+  while (fixedWidth + visibleWidth(leftText) + visibleWidth(rightText) + minimumGap > width && visibleWidth(rightText) > 0) {
     rightText = truncateToWidth(rightText, Math.max(0, visibleWidth(rightText) - 1), "");
   }
-  while (
-    fixedWidth + visibleWidth(leftText) + visibleWidth(rightText) + minimumGap > width &&
-    visibleWidth(leftText) > 0
-  ) {
+  while (fixedWidth + visibleWidth(leftText) + visibleWidth(rightText) + minimumGap > width && visibleWidth(leftText) > 0) {
     leftText = truncateToWidth(leftText, Math.max(0, visibleWidth(leftText) - 1), "");
   }
 
@@ -316,7 +297,12 @@ interface GitStatusCounts {
 
 /** Parses `git status --porcelain=v2 --branch -unormal` output into compact counts. */
 export function parseGitStatusPorcelainV2(raw: string): GitStatusCounts {
-  let staged = 0, modified = 0, deleted = 0, untracked = 0, ahead = 0, behind = 0;
+  let staged = 0,
+    modified = 0,
+    deleted = 0,
+    untracked = 0,
+    ahead = 0,
+    behind = 0;
 
   for (const line of raw.split("\n")) {
     if (!line) continue;
@@ -426,7 +412,10 @@ function computeLastTurnMetrics(entries: readonly any[]): { input: number; outpu
   if (lastUserIdx === -1) return null;
 
   // Sum every assistant message after it (multi-tool calls within one turn).
-  let input = 0, output = 0, cacheRead = 0, cost = 0;
+  let input = 0,
+    output = 0,
+    cacheRead = 0,
+    cost = 0;
   for (let i = lastUserIdx + 1; i < entries.length; i++) {
     const entry = entries[i];
     if (entry.type === "message" && entry.message?.role === "assistant" && entry.message.usage) {
@@ -437,8 +426,7 @@ function computeLastTurnMetrics(entries: readonly any[]): { input: number; outpu
     }
   }
 
-  if (input > 0 || output > 0 || cacheRead > 0 || cost > 0)
-    return { input, output, cacheRead, cost };
+  if (input > 0 || output > 0 || cacheRead > 0 || cost > 0) return { input, output, cacheRead, cost };
   return null;
 }
 
@@ -453,30 +441,45 @@ const CUBE_LEVELS = [0, 95, 135, 175, 215, 255];
 
 /** 16 xterm system colors (standard RGB approximation). */
 const ANSI16_RGB: [number, number, number][] = [
-  [0, 0, 0], [128, 0, 0], [0, 128, 0], [128, 128, 0],
-  [0, 0, 128], [128, 0, 128], [0, 128, 128], [192, 192, 192],
-  [128, 128, 128], [255, 0, 0], [0, 255, 0], [255, 255, 0],
-  [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255],
+  [0, 0, 0],
+  [128, 0, 0],
+  [0, 128, 0],
+  [128, 128, 0],
+  [0, 0, 128],
+  [128, 0, 128],
+  [0, 128, 128],
+  [192, 192, 192],
+  [128, 128, 128],
+  [255, 0, 0],
+  [0, 255, 0],
+  [255, 255, 0],
+  [0, 0, 255],
+  [255, 0, 255],
+  [0, 255, 255],
+  [255, 255, 255],
 ];
 
 /** Palette-256 index → RGB. */
 function ansi256ToRgb(n: number): [number, number, number] {
   if (n < 16) return ANSI16_RGB[n];
-  if (n >= 232) { const v = 8 + (n - 232) * 10; return [v, v, v]; }
+  if (n >= 232) {
+    const v = 8 + (n - 232) * 10;
+    return [v, v, v];
+  }
   const c = n - 16;
-  return [
-    CUBE_LEVELS[Math.floor(c / 36) % 6],
-    CUBE_LEVELS[Math.floor(c / 6) % 6],
-    CUBE_LEVELS[c % 6],
-  ];
+  return [CUBE_LEVELS[Math.floor(c / 36) % 6], CUBE_LEVELS[Math.floor(c / 6) % 6], CUBE_LEVELS[c % 6]];
 }
 
 /** Cube level nearest to a channel value (0..255). */
 function nearestCubeIndex(v: number): number {
-  let best = 0, bestDist = Infinity;
+  let best = 0,
+    bestDist = Infinity;
   for (let i = 0; i < CUBE_LEVELS.length; i++) {
     const d = Math.abs(CUBE_LEVELS[i] - v);
-    if (d < bestDist) { bestDist = d; best = i; }
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
   }
   return best;
 }
@@ -511,9 +514,7 @@ function shadeFgAnsi(baseAnsi: string, amount: number, text: string): string {
   const r = Math.max(0, Math.min(255, p.rgb[0] + amount));
   const g = Math.max(0, Math.min(255, p.rgb[1] + amount));
   const b = Math.max(0, Math.min(255, p.rgb[2] + amount));
-  const open = p.mode === "truecolor"
-    ? `\x1b[38;2;${r};${g};${b}m`
-    : `\x1b[38;5;${rgbTo256(r, g, b)}m`;
+  const open = p.mode === "truecolor" ? `\x1b[38;2;${r};${g};${b}m` : `\x1b[38;5;${rgbTo256(r, g, b)}m`;
   return `${open}${text}\x1b[39m`;
 }
 
@@ -530,17 +531,13 @@ function lerpToWhite(baseAnsi: string, t: number, text: string): string {
   const k = Math.max(0, Math.min(1, t));
   const mix = (c: number) => Math.round(c + (255 - c) * k);
   const [r, g, b] = [mix(p.rgb[0]), mix(p.rgb[1]), mix(p.rgb[2])];
-  const open = p.mode === "truecolor"
-    ? `\x1b[38;2;${r};${g};${b}m`
-    : `\x1b[38;5;${rgbTo256(r, g, b)}m`;
+  const open = p.mode === "truecolor" ? `\x1b[38;2;${r};${g};${b}m` : `\x1b[38;5;${rgbTo256(r, g, b)}m`;
   return `${open}${text}\x1b[39m`;
 }
 
 /** Formats an RGB color as an ANSI foreground escape matching `modeAnsi` (truecolor or 256). */
 function rgbFgAnsi(modeAnsi: string, r: number, g: number, b: number): string {
-  return parseFgAnsi(modeAnsi)?.mode === "256"
-    ? `\x1b[38;5;${rgbTo256(r, g, b)}m`
-    : `\x1b[38;2;${r};${g};${b}m`;
+  return parseFgAnsi(modeAnsi)?.mode === "256" ? `\x1b[38;5;${rgbTo256(r, g, b)}m` : `\x1b[38;2;${r};${g};${b}m`;
 }
 
 /** Colors `text` with HSL (h in degrees, s/l 0..1), emitted in the same mode as `modeAnsi`. */
@@ -551,9 +548,7 @@ function hslFgAnsi(modeAnsi: string, h: number, sat: number, l: number, text: st
     return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
   };
   const [r, g, b] = [f(0), f(8), f(4)];
-  const open = parseFgAnsi(modeAnsi)?.mode === "256"
-    ? `\x1b[38;5;${rgbTo256(r, g, b)}m`
-    : `\x1b[38;2;${r};${g};${b}m`;
+  const open = parseFgAnsi(modeAnsi)?.mode === "256" ? `\x1b[38;5;${rgbTo256(r, g, b)}m` : `\x1b[38;2;${r};${g};${b}m`;
   return `${open}${text}\x1b[39m`;
 }
 
@@ -686,12 +681,7 @@ class NerismaInputEditor extends CustomEditor {
     duration: string;
   } | null = null;
 
-  constructor(
-    tui: TUI,
-    theme: EditorTheme,
-    keybindings: KeybindingsManager,
-    ext: EditorContext,
-  ) {
+  constructor(tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager, ext: EditorContext) {
     // paddingX at 0 keeps full control over spacing
     super(tui, theme, keybindings, { paddingX: 0 });
     this.ext = ext;
@@ -735,7 +725,11 @@ class NerismaInputEditor extends CustomEditor {
       const sig = this._statusSignature();
       if (sig !== this._lastStatusSig) {
         this._lastStatusSig = sig;
-        try { this.tui.requestRender(); } catch { /* editor may be detached */ }
+        try {
+          this.tui.requestRender();
+        } catch {
+          /* editor may be detached */
+        }
       }
     }, 1000);
   }
@@ -754,29 +748,26 @@ class NerismaInputEditor extends CustomEditor {
       if (this._lastGitStatusSig !== "") {
         this._gitStatus = null;
         this._lastGitStatusSig = "";
-        try { (this as any).tui.requestRender(); } catch {}
+        try {
+          (this as any).tui.requestRender();
+        } catch {}
       }
       return;
     }
     this._gitStatusInFlight = true;
-    execFile(
-      "git",
-      ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "-unormal"],
-      { cwd, timeout: 2000, maxBuffer: 512 * 1024 },
-      (err, stdout) => {
-        this._gitStatusInFlight = false;
-        if (!this._gitStatusTimer) return;
-        const parsed = err ? null : parseGitStatusPorcelainV2(stdout);
-        const sig = parsed
-          ? `${parsed.staged}|${parsed.modified}|${parsed.deleted}|${parsed.untracked}|${parsed.ahead}|${parsed.behind}`
-          : "";
-        if (sig !== this._lastGitStatusSig) {
-          this._gitStatus = parsed;
-          this._lastGitStatusSig = sig;
-          try { (this as any).tui.requestRender(); } catch {}
-        }
-      },
-    );
+    execFile("git", ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "-unormal"], { cwd, timeout: 2000, maxBuffer: 512 * 1024 }, (err, stdout) => {
+      this._gitStatusInFlight = false;
+      if (!this._gitStatusTimer) return;
+      const parsed = err ? null : parseGitStatusPorcelainV2(stdout);
+      const sig = parsed ? `${parsed.staged}|${parsed.modified}|${parsed.deleted}|${parsed.untracked}|${parsed.ahead}|${parsed.behind}` : "";
+      if (sig !== this._lastGitStatusSig) {
+        this._gitStatus = parsed;
+        this._lastGitStatusSig = sig;
+        try {
+          (this as any).tui.requestRender();
+        } catch {}
+      }
+    });
   }
 
   private _startGitStatusPolling() {
@@ -796,7 +787,11 @@ class NerismaInputEditor extends CustomEditor {
     if (this._thinkingTimer) return;
     this._animStart = Date.now();
     this._thinkingTimer = setInterval(() => {
-      try { this.tui.requestRender(); } catch { /* editor may be detached */ }
+      try {
+        this.tui.requestRender();
+      } catch {
+        /* editor may be detached */
+      }
     }, 50);
   }
 
@@ -810,7 +805,9 @@ class NerismaInputEditor extends CustomEditor {
   private _startInputAnimation() {
     if (this._inputTimer) return;
     this._inputTimer = setInterval(() => {
-      try { this.tui.requestRender(); } catch {}
+      try {
+        this.tui.requestRender();
+      } catch {}
     }, 50);
   }
 
@@ -849,13 +846,27 @@ class NerismaInputEditor extends CustomEditor {
    * @returns the display text, its colour ANSI code, and an optional skipPulse
    *          flag (for elements that manage their own pulse, like `tok`).
    */
-  private _renderElement(
-    id: ElementId,
-    env: ElementRenderEnv,
-  ): { text: string; ansi: string; skipPulse?: boolean } | null {
-    const { accentAnsi, warningAnsi, successAnsi, errorAnsi, syntaxNumberAnsi, syntaxCommentAnsi,
-      dimAnsi, thm, ctx, pi, metrics, sessionElapsed, toolCount, tokEstimate,
-      turnInfo, contextUsage, lastCompletedTurn, metricUpdateCount } = env;
+  private _renderElement(id: ElementId, env: ElementRenderEnv): { text: string; ansi: string; skipPulse?: boolean } | null {
+    const {
+      accentAnsi,
+      warningAnsi,
+      successAnsi,
+      errorAnsi,
+      syntaxNumberAnsi,
+      syntaxCommentAnsi,
+      dimAnsi,
+      thm,
+      ctx,
+      pi,
+      metrics,
+      sessionElapsed,
+      toolCount,
+      tokEstimate,
+      turnInfo,
+      contextUsage,
+      lastCompletedTurn,
+      metricUpdateCount,
+    } = env;
 
     // Extension-status slot: surface whatever a third-party extension published
     // via ctx.ui.setStatus(<key>, …). The published value is already styled by
@@ -878,9 +889,16 @@ class NerismaInputEditor extends CustomEditor {
         return { text: agent, ansi: accentAnsi };
       }
       case "model": {
-        const name = (ctx.model as { name?: string } | undefined)?.name;
-        if (!name) return null;
-        return { text: name, ansi: rgbFgAnsi(accentAnsi, 168, 224, 219) }; // #A8E0DB pastel teal
+        const model = ctx.model as { provider?: string; name?: string } | undefined;
+        if (!model?.name) return null;
+        const modelAnsi = rgbFgAnsi(accentAnsi, 168, 224, 219); // #A8E0DB pastel teal
+        if (!model.provider) return { text: model.name, ansi: modelAnsi };
+        const providerAnsi = rgbFgAnsi(accentAnsi, 249, 226, 175); // #F9E2AF pastel amber
+        return {
+          text: `${providerAnsi}${model.provider}\x1b[39m${dimAnsi}|\x1b[39m${modelAnsi}${model.name}\x1b[39m`,
+          ansi: "",
+          skipPulse: true,
+        };
       }
       case "thinking-level": {
         try {
@@ -888,10 +906,10 @@ class NerismaInputEditor extends CustomEditor {
           if (!level || level === "off") return null;
           const levelRgb: Record<string, [number, number, number]> = {
             minimal: [197, 206, 219], // #C5CEDB pastel slate
-            low: [168, 216, 234],     // #A8D8EA pastel sky
-            medium: [199, 206, 234],  // #C7CEEA pastel periwinkle
-            high: [226, 182, 239],    // #E2B6EF pastel orchid
-            xhigh: [255, 179, 217],   // #FFB3D9 pastel rose
+            low: [168, 216, 234], // #A8D8EA pastel sky
+            medium: [199, 206, 234], // #C7CEEA pastel periwinkle
+            high: [226, 182, 239], // #E2B6EF pastel orchid
+            xhigh: [255, 179, 217], // #FFB3D9 pastel rose
           };
           const [r, g, b] = levelRgb[level] ?? [199, 206, 234];
           return { text: level, ansi: rgbFgAnsi(accentAnsi, r, g, b) };
@@ -1017,12 +1035,7 @@ class NerismaInputEditor extends CustomEditor {
   /**
    * Builds a quadrant text from a list of element IDs.
    */
-  private _buildQuadrant(
-    elementIds: ElementId[],
-    env: ElementRenderEnv,
-    pulsedTextFn: (ansi: string, text: string, curve?: number) => string,
-    separator: string = " · ",
-  ): string {
+  private _buildQuadrant(elementIds: ElementId[], env: ElementRenderEnv, pulsedTextFn: (ansi: string, text: string, curve?: number) => string, separator: string = " · "): string {
     const parts: string[] = [];
     const sepDim = `${env.dimAnsi}${separator}\x1b[39m`;
 
@@ -1067,19 +1080,21 @@ class NerismaInputEditor extends CustomEditor {
       this._startThinkingAnimation();
     } else if (!isThinking && this._wasThinking) {
       this._stopThinkingAnimation();
-      try { this.tui.requestRender(); } catch {}
+      try {
+        this.tui.requestRender();
+      } catch {}
     }
     this._wasThinking = isThinking;
 
     const now = Date.now();
     const modeRef = thm.getFgAnsi("accent");
-    const accentAnsi = rgbFgAnsi(modeRef, 168, 200, 240);        // #A8C8F0 pastel cornflower
-    const warningAnsi = rgbFgAnsi(modeRef, 249, 226, 175);       // #F9E2AF pastel butter yellow
-    const successAnsi = rgbFgAnsi(modeRef, 166, 227, 161);       // #A6E3A1 pastel mint green
-    const errorAnsi = rgbFgAnsi(modeRef, 243, 139, 168);         // #F38BA8 pastel coral rose
-    const syntaxNumberAnsi = rgbFgAnsi(modeRef, 250, 179, 135);  // #FAB387 pastel peach
+    const accentAnsi = rgbFgAnsi(modeRef, 168, 200, 240); // #A8C8F0 pastel cornflower
+    const warningAnsi = rgbFgAnsi(modeRef, 249, 226, 175); // #F9E2AF pastel butter yellow
+    const successAnsi = rgbFgAnsi(modeRef, 166, 227, 161); // #A6E3A1 pastel mint green
+    const errorAnsi = rgbFgAnsi(modeRef, 243, 139, 168); // #F38BA8 pastel coral rose
+    const syntaxNumberAnsi = rgbFgAnsi(modeRef, 250, 179, 135); // #FAB387 pastel peach
     const syntaxCommentAnsi = rgbFgAnsi(modeRef, 180, 190, 210); // #B4BED2 pastel slate
-    const dimAnsi = rgbFgAnsi(modeRef, 156, 164, 184);           // #9CA4B8 pastel muted gray-lavender
+    const dimAnsi = rgbFgAnsi(modeRef, 156, 164, 184); // #9CA4B8 pastel muted gray-lavender
 
     const accent = (s: string) => `${accentAnsi}${s}\x1b[39m`; // used by borderColorFn fallback
 
@@ -1098,7 +1113,9 @@ class NerismaInputEditor extends CustomEditor {
               this._submitPulse = 0;
               this._stopSubmitAnimation();
             }
-            try { this.tui.requestRender(); } catch {}
+            try {
+              this.tui.requestRender();
+            } catch {}
           }, 16);
         }
       }
@@ -1127,13 +1144,13 @@ class NerismaInputEditor extends CustomEditor {
         this._startInputAnimation();
       } else if (!isPulsing && this._wasPulsing) {
         this._stopInputAnimation();
-        try { this.tui.requestRender(); } catch {}
+        try {
+          this.tui.requestRender();
+        } catch {}
       }
       this._wasPulsing = isPulsing;
 
-      borderT = this._typeIntensity > 0.001
-        ? Math.max(0, Math.min(1, this._typeIntensity + Math.sin(now / 70) * 0.12 * this._typeIntensity))
-        : 0;
+      borderT = this._typeIntensity > 0.001 ? Math.max(0, Math.min(1, this._typeIntensity + Math.sin(now / 70) * 0.12 * this._typeIntensity)) : 0;
     } else {
       this._typeIntensity = 0;
       this._keyEvents = [];
@@ -1163,7 +1180,9 @@ class NerismaInputEditor extends CustomEditor {
     let turnCount = 0;
     let sessionInfo: ReturnType<typeof computeSessionInfo> | null = null;
     let contextUsage: { percent: number | null; tokens: number | null; contextWindow: number | null } = {
-      percent: null, tokens: null, contextWindow: null,
+      percent: null,
+      tokens: null,
+      contextWindow: null,
     };
 
     try {
@@ -1202,7 +1221,9 @@ class NerismaInputEditor extends CustomEditor {
               this._pulsingElements.clear();
               this._stopMetricAnimation();
             }
-            try { this.tui.requestRender(); } catch {}
+            try {
+              this.tui.requestRender();
+            } catch {}
           }, 16);
         }
       }
@@ -1237,9 +1258,7 @@ class NerismaInputEditor extends CustomEditor {
     }
 
     const displayTurn = this._lastCompletedTurn;
-    const turnInfo = displayTurn
-      ? { turnNum: displayTurn.turnNum, turnDuration: displayTurn.duration }
-      : null;
+    const turnInfo = displayTurn ? { turnNum: displayTurn.turnNum, turnDuration: displayTurn.duration } : null;
 
     // Pulse ~X tok when it updates (only if enabled).
     if (configAnim.tokPulse && tokEstimate > 0) {
@@ -1253,7 +1272,9 @@ class NerismaInputEditor extends CustomEditor {
               this._tokPulse = 0;
               this._stopTokAnimation();
             }
-            try { this.tui.requestRender(); } catch {}
+            try {
+              this.tui.requestRender();
+            } catch {}
           }, 16);
         }
       }
@@ -1298,10 +1319,23 @@ class NerismaInputEditor extends CustomEditor {
     const layout = this.config.layout;
     const sep = " · ";
     const env: ElementRenderEnv = {
-      accentAnsi, warningAnsi, successAnsi, errorAnsi,
-      syntaxNumberAnsi, syntaxCommentAnsi, dimAnsi, thm,
-      ctx, pi, metrics, sessionElapsed, toolCount, tokEstimate,
-      turnInfo, contextUsage, lastCompletedTurn: this._lastCompletedTurn,
+      accentAnsi,
+      warningAnsi,
+      successAnsi,
+      errorAnsi,
+      syntaxNumberAnsi,
+      syntaxCommentAnsi,
+      dimAnsi,
+      thm,
+      ctx,
+      pi,
+      metrics,
+      sessionElapsed,
+      toolCount,
+      tokEstimate,
+      turnInfo,
+      contextUsage,
+      lastCompletedTurn: this._lastCompletedTurn,
       metricUpdateCount: this._metricUpdateCount,
     };
 
@@ -1430,7 +1464,9 @@ export default function (pi: ExtensionAPI): void {
         tui.requestRender();
       });
       return {
-        render() { return []; },
+        render() {
+          return [];
+        },
         invalidate() {},
         dispose: unsub,
       };
