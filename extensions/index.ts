@@ -89,10 +89,10 @@ interface InputRevampConfig {
 
 const DEFAULT_CONFIG: InputRevampConfig = {
   layout: {
-    topLeft: ["agent", "model", "thinking-level", "cwd", "git-branch", "duration", "tools", "tok"],
+    topLeft: ["agent", "model", "thinking-level", "duration", "tools", "tok"],
     topRight: ["session-label", "ctx-percent", "ctx-tokens-full", "session-cost", "session-out", "session-hit", "session-miss"],
     bottomLeft: ["git-status"],
-    bottomRight: ["turn", "turn-duration", "turn-cost", "turn-out", "turn-hit", "turn-miss"],
+    bottomRight: ["cwd", "git-branch", "turn", "turn-duration", "turn-cost", "turn-out", "turn-hit", "turn-miss"],
   },
   animations: {
     typingPulse: true,
@@ -920,12 +920,12 @@ class NerismaInputEditor extends CustomEditor {
       case "cwd": {
         const cwd = ctx.cwd as string | undefined;
         if (!cwd) return null;
-        return { text: formatCwd(cwd), ansi: rgbFgAnsi(accentAnsi, 129, 166, 198) }; // #81A6C6
+        return { text: formatCwd(cwd), ansi: rgbFgAnsi(accentAnsi, 140, 192, 235) }; // #8CC0EB pastel blue
       }
       case "git-branch": {
         const branch = footerDataRef?.getGitBranch();
         if (!branch) return null;
-        return { text: branch, ansi: rgbFgAnsi(accentAnsi, 254, 129, 212) }; // #FE81D4
+        return { text: branch, ansi: rgbFgAnsi(accentAnsi, 235, 156, 210) }; // #EB9CD2 pastel rose-pink (paired with #8CC0EB)
       }
       case "git-status": {
         const gs = this._gitStatus;

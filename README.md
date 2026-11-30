@@ -41,10 +41,10 @@ fall back to the defaults, and changes are picked up on the next pi restart.
 ```json
 {
   "layout": {
-    "topLeft": ["agent", "model", "thinking-level", "cwd", "git-branch", "duration", "tools", "tok"],
+    "topLeft": ["agent", "model", "thinking-level", "duration", "tools", "tok"],
     "topRight": ["session-label", "ctx-percent", "ctx-tokens-full", "session-cost", "session-out", "session-hit", "session-miss"],
     "bottomLeft": ["git-status"],
-    "bottomRight": ["turn", "turn-duration", "turn-cost", "turn-out", "turn-hit", "turn-miss"]
+    "bottomRight": ["cwd", "git-branch", "turn", "turn-duration", "turn-cost", "turn-out", "turn-hit", "turn-miss"]
   },
   "animations": {
     "typingPulse": true,
