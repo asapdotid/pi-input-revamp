@@ -1439,10 +1439,29 @@ class NerismaInputEditor extends CustomEditor {
     result.push(fitRoundedBorder(bottomLeftStr, bottomRightStr, width, borderColorFn, false));
 
     if (sessionInfo?.lastPrompt) {
-      const prefix = ` ${accentAnsi}›\x1b[39m `;
-      const maxPromptWidth = Math.max(1, width - visibleWidth(prefix) - 1);
-      const clipped = truncateToWidth(sessionInfo.lastPrompt, maxPromptWidth, "…");
-      result.push(`${prefix}${dimAnsi}${clipped}\x1b[39m`);
+      const prompt = sessionInfo.lastPrompt;
+      const tagAnsi = rgbFgAnsi(accentAnsi, 199, 206, 234); // #C7CEEA pastel periwinkle
+      const textAnsi = rgbFgAnsi(accentAnsi, 205, 214, 244); // #CDD6F4 soft lavender-white
+      const metaAnsi = rgbFgAnsi(accentAnsi, 166, 173, 200); // #A6ADC8 muted subtext
+      const turnTag = sessionInfo.turnCount > 0 ? `#${sessionInfo.turnCount} ` : "";
+      const leftPrefix = ` ${tagAnsi}↳ ${turnTag}\x1b[39m`;
+
+      const tokStr = `~${estimateTokens(prompt)} tok`;
+      const agoSec = sessionInfo.lastPromptTs !== null ? Math.max(0, Math.round((now - sessionInfo.lastPromptTs) / 1000)) : null;
+      const agoStr = agoSec === null ? "" : agoSec < 5 ? "just now" : `${formatDuration(agoSec)} ago`;
+      const rightRaw = agoStr ? `${tokStr} · ${agoStr}` : tokStr;
+      const rightMeta = ` ${metaAnsi}${rightRaw}\x1b[39m `;
+
+      const availForPrompt = width - visibleWidth(leftPrefix) - visibleWidth(rightMeta);
+      if (availForPrompt > 8) {
+        const clipped = truncateToWidth(prompt, availForPrompt, "…");
+        const gap = Math.max(1, width - visibleWidth(leftPrefix) - visibleWidth(clipped) - visibleWidth(rightMeta));
+        result.push(`${leftPrefix}${textAnsi}${clipped}\x1b[39m${" ".repeat(gap)}${rightMeta}`);
+      } else {
+        const maxPromptWidth = Math.max(1, width - visibleWidth(leftPrefix) - 1);
+        const clipped = truncateToWidth(prompt, maxPromptWidth, "…");
+        result.push(`${leftPrefix}${textAnsi}${clipped}\x1b[39m`);
+      }
     }
 
     return result;
