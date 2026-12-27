@@ -29,12 +29,13 @@
  *       "bottomRight": ["turn", "ext:pi-quotas-usage", "turn-cost"]
  */
 
-import { CustomEditor, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { CustomEditor, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { EditorTheme, TUI } from "@earendil-works/pi-tui";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { KeybindingsManager, ReadonlyFooterDataProvider } from "@earendil-works/pi-coding-agent";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFile } from "node:child_process";
+import { dirname, join } from "node:path";
 
 // ── Configuration types ──────────────────────────────────
 
@@ -104,7 +105,7 @@ const DEFAULT_CONFIG: InputRevampConfig = {
 
 function writeDefaultConfig(path: string): void {
   try {
-    const dir = path.substring(0, path.lastIndexOf("/"));
+    const dir = dirname(path);
     mkdirSync(dir, { recursive: true });
     writeFileSync(path, JSON.stringify(DEFAULT_CONFIG, null, 2) + "\n", "utf8");
   } catch {
@@ -114,8 +115,7 @@ function writeDefaultConfig(path: string): void {
 
 function loadConfig(): InputRevampConfig {
   try {
-    const home = process.env.HOME || process.env.USERPROFILE || "";
-    const configPath = `${home}/.pi/agent/pi-input-revamp.json`;
+    const configPath = join(getAgentDir(), "pi-input-revamp.json");
     if (existsSync(configPath)) {
       const raw = readFileSync(configPath, "utf8");
       const parsed = JSON.parse(raw) as Partial<InputRevampConfig>;
@@ -1369,7 +1369,13 @@ class NerismaInputEditor extends CustomEditor {
     const layoutWidth = Math.max(1, innerWidth - promptWidth);
     (this as any).lastWidth = layoutWidth;
 
-    const layoutLines = (this as any).layoutText(layoutWidth);
+    const self = this as any;
+    const layoutLines = typeof self.layoutText === "function"
+      ? self.layoutText(layoutWidth)
+      : (() => {
+          const layout = self.getVisualLayout(layoutWidth);
+          return self.layoutRows(layout, 0, layout.rows.length, self.findCurrentVisualLine(layout));
+        })();
     const maxTextWidth = innerWidth - promptWidth;
 
     for (let i = 0; i < layoutLines.length; i++) {
